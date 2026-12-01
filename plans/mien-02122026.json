@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-02",
+  "tasks": [
+    {
+      "id": "t3",
+      "nguoi": "Mien",
+      "lsx": "S111",
+      "mo_ta": "S-Đảo trộn 1 ngày 11",
+      "be_cap": "T082",
+      "be_nhan": "L082",
+      "luong_dk": 0,
+      "dvt": "lít",
+      "cong": 5.0,
+      "group": "S_gai_nen"
+    },
+    {
+      "id": "t4",
+      "nguoi": "Mien",
+      "lsx": "S107",
+      "mo_ta": "S-Đảo trộn 1 ngày 7",
+      "be_cap": "T071",
+      "be_nhan": "L071",
+      "luong_dk": 0,
+      "dvt": "lít",
+      "cong": 5.0,
+      "group": "S_gai_nen"
+    }
+  ]
+}
