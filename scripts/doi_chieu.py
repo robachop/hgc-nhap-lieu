@@ -118,11 +118,19 @@ def doi_chieu_dao_tron(df, worker, ngay_actual):
         prev = ket_qua.get(be)
         if prev is None or ngay > prev["actual_day"]:
             ngay_ke = ngay + 1
+            ghi_chu = str(row.get(COT_GHI_CHU, "") or "").strip().lower()
+            ket_thuc_ghi_chu = "kết thúc" in ghi_chu
             if be in BE_KHONG_AP_CYCLE_MAX:
-                ghi_chu = str(row.get(COT_GHI_CHU, "") or "").strip().lower()
-                het_chu_ky = "kết thúc" in ghi_chu
+                # Bể đặc biệt: BỎ QUA CYCLE_MAX hoàn toàn, chỉ dừng khi có Ghi chú.
+                het_chu_ky = ket_thuc_ghi_chu
             else:
-                het_chu_ky = ngay_ke > CYCLE_MAX.get(ck, 5)
+                # ⚠️ Sửa 2026-12-03 (Tim chốt "Kết thúc thì dừng" sau 2 lần hỏi
+                # riêng lẻ bể79 02/12 và bể82 03/12 — cùng 1 mẫu: done ở ngày11,
+                # còn xa CYCLE_MAX=17 của ck1, nhưng Miên tự ghi "Kết thúc" để
+                # báo dừng sớm hơn max. Trước đây chỉ bể trong BE_KHONG_AP_CYCLE_MAX
+                # mới được tôn trọng Ghi chú "Kết thúc"; nay áp dụng CHO MỌI bể —
+                # Ghi chú "Kết thúc" luôn thắng, dù chưa chạm CYCLE_MAX):
+                het_chu_ky = ket_thuc_ghi_chu or (ngay_ke > CYCLE_MAX.get(ck, 5))
             ket_qua[be] = {
                 "actual_lsx": lsx,
                 "actual_ck": ck,
