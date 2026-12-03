@@ -206,16 +206,46 @@ def ap_dung(lech, plan_path):
         print(f"  🗑️  Đã xoá {len(be_can_xoa)} bể hết chu kỳ khỏi plan: {sorted(be_can_xoa)} (Miên tự thêm mẻ mới qua ➕ nếu có)")
         lech = [item for item in lech if not item.get("xoa")]
 
+    # ⚠️ Sửa 2026-12-03 (Tim: "Sao việc hôm nay chỉ có2 việc. Các việc Miên
+    # đã thêm thì tạo tiếp" — sau khi 20 bể Miên tự thêm (➕, tự thêm="x")
+    # báo actual "done" 02/12 nhưng KHÔNG được đưa vào WO03/12 vì code cũ bỏ
+    # qua mọi bể chưa có task sẵn trong plan, bắt Miên phải tự bấm➕ lại MỖI
+    # NGÀY cho cùng1 bể — sai nguyên tắc "giảm thao tác công nhân" của dự án.
+    # Từ nay: bể tự thêm, một khi đã có actual "done" (không skip, chưa hết
+    # chu kỳ), được TẠO TIẾP thành task mới trong plan ngày kế — chỉ cần Miên
+    # bấm➕ MỘT LẦN khi bắt đầu mẻ mới, các ngày sau tự động +1 như bể thường.
+    id_so_max = 0
+    for t in plan.get("tasks", []):
+        m_id = re.match(r"^t(\d+)$", str(t.get("id", "")))
+        if m_id:
+            id_so_max = max(id_so_max, int(m_id.group(1)))
+
     n_sua = 0
+    n_them = 0
     for item in lech:
         be, de_xuat = item["be"], item["de_xuat"]
         task = task_by_be.get(be)
-        if task is None:
-            continue  # bể mới, không tự thêm — Miên tự thêm qua nút ➕ trên app
         m = re.match(r"^S(\d)(\d\d)$", de_xuat)
         if not m:
             continue
         ck, ngay = int(m.group(1)), int(m.group(2))
+        if task is None:
+            # Bể tự thêm (chưa có task sẵn) — tạo mới, tiếp tục theo dõi từ nay
+            id_so_max += 1
+            plan["tasks"].append({
+                "id": f"t{id_so_max}",
+                "nguoi": "Mien",
+                "lsx": de_xuat,
+                "mo_ta": f"S-Đảo trộn {ck} ngày {ngay}",
+                "be_cap": f"T{be:03d}",
+                "be_nhan": f"L{be:03d}",
+                "luong_dk": 0,
+                "dvt": "lít",
+                "cong": 5.0,
+                "group": "S_gai_nen",
+            })
+            n_them += 1
+            continue
         task["lsx"] = de_xuat
         if "(CK" in task.get("mo_ta", ""):
             task["mo_ta"] = re.sub(r"\(CK\d\)", f"(CK{ck})", task["mo_ta"])
@@ -225,10 +255,12 @@ def ap_dung(lech, plan_path):
             # S109 nhưng mô tả cũ ghi "ngày 5" thay vì "ngày 9").
             task["mo_ta"] = f"S-Đảo trộn {ck} ngày {ngay}"
         n_sua += 1
+    if n_them:
+        print(f"  ➕ Đã tạo tiếp {n_them} bể tự thêm (lần đầu vào WO, từ nay tự+1 như bể thường)")
 
     plan_path.write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"  ✅ Đã vá {n_sua}/{len(lech)} bể vào {plan_path.name}")
-    return n_sua
+    print(f"  ✅ Đã vá {n_sua} + tạo mới {n_them} = {n_sua + n_them}/{len(lech)} bể vào {plan_path.name}")
+    return n_sua + n_them
 
 
 def main():
