@@ -226,3 +226,15 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f1f5f9;color:var(--slat
             border-radius:6px; margin:2px 0 6px; }
 .px-state.px-pending { background:#fffbeb; color:#b45309; border:1px solid #f59e0b; }
 .px-state.px-done    { background:#f0fdf4; color:#15803d; border:1px solid #22c55e; }
+
+/* Nhóm lệnh theo dãy — cuộn gọn (collapsible), lệnh khác dồn cuối */
+.day-group { margin-bottom:10px; }
+.day-group-hdr { width:100%; display:flex; align-items:center; gap:8px;
+  background:var(--slate-2); color:#fff; border:none; border-radius:var(--r-sm);
+  padding:11px 12px; font-size:13px; font-weight:700; cursor:pointer; }
+.day-group-hdr:active { opacity:.85; }
+.day-chev { font-size:11px; color:#94a3b8; width:10px; }
+.day-title { flex:1; text-align:left; }
+.day-count { font-size:11px; font-weight:700; background:rgba(255,255,255,.15);
+  padding:2px 8px; border-radius:10px; }
+.day-group-body { padding-top:10px; }

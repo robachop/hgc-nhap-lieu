@@ -98,59 +98,61 @@ function selectWorker(name) {
   renderWorkerTasks(name, myTasks);
 }
 
-// ── Render worker task cards ──────────────────────────────────
-function renderWorkerTasks(name, tasks) {
-  const wrap = document.getElementById('worker-task-area');
+// ── Nhóm lệnh theo dãy kéo rút ─────────────────────────────────
+// Tim 04/12: Hà phản ánh lệnh sản xuất không xếp theo thứ tự dãy —
+// xếp lại theo dãy 1→10, cuộn gọn (collapsible) từng dãy, lệnh
+// không thuộc dãy nào (C040/C010/C020/C070...) dồn vào mục cuối.
+function getTaskDay(task) {
+  const m = /dãy\s*(\d+)/i.exec(task.mo_ta || '');
+  return m ? parseInt(m[1], 10) : null;
+}
 
-  if (tasks.length === 0) {
-    wrap.innerHTML = `
-      <button class="btn btn-outline" onclick="openAddLSX()"
-        style="width:100%;border-color:#3b82f6;color:#1e40af;margin-bottom:12px">
-        ➕ Thêm lệnh sản xuất
-      </button>
-      <div class="empty"><div class="empty-icon">✌️</div>
-        <p>Không có lệnh nào được giao cho <strong>${name}</strong> hôm nay.<br>
-        Bấm nút trên để tự thêm lệnh.</p>
-      </div>`;
-    return;
-  }
+function groupTasksByDay(tasks) {
+  const byDay = new Map();
+  const others = [];
+  tasks.forEach(t => {
+    const day = getTaskDay(t);
+    if (day === null) { others.push(t); return; }
+    if (!byDay.has(day)) byDay.set(day, []);
+    byDay.get(day).push(t);
+  });
+  const groups = [...byDay.keys()].sort((a, b) => a - b)
+    .map(day => ({ key: 'd' + day, label: `Dãy ${day}`, icon: '🔗', tasks: byDay.get(day) }));
+  if (others.length) groups.push({ key: 'other', label: 'Việc khác', icon: '📦', tasks: others });
+  return groups;
+}
 
-  const done   = currentResult.results.filter(r => r.status === 'done').length;
-  const total  = tasks.length;
-  const partial = currentResult.results.filter(r => r.status === 'partial').length;
-  const skip   = currentResult.results.filter(r => r.status === 'skip').length;
+function dayGroupCountLabel(groupTasks) {
+  const done = groupTasks.filter(t => {
+    const r = currentResult.results.find(r => r.task_id === t.id);
+    return r && r.status !== 'pending';
+  }).length;
+  return `${done}/${groupTasks.length}`;
+}
 
-  let html = `
-    <button class="btn btn-outline" onclick="openAddLSX()"
-      style="width:100%;border-color:#3b82f6;color:#1e40af;margin-bottom:12px">
-      ➕ Thêm lệnh sản xuất
-    </button>
-    <div class="worker-header">
-      <div>
-        <div class="wh-name">👷 ${name}</div>
-        <div class="wh-date">${fmtDate(state.date)}</div>
-      </div>
-      <div class="wh-count">${done}/${total} xong</div>
-    </div>
-    <div class="stats-bar">
-      <div class="stat-box"><div class="sv sv-green">${done}</div><div class="sl">✅ Xong</div></div>
-      <div class="stat-box"><div class="sv sv-amber">${partial}</div><div class="sl">⚠️ Một phần</div></div>
-      <div class="stat-box"><div class="sv sv-red">${skip}</div><div class="sl">❌ Bỏ qua</div></div>
-    </div>`;
+function toggleDayGroup(key) {
+  const body = document.getElementById('daybody-' + key);
+  const chev = document.getElementById('daychev-' + key);
+  if (!body) return;
+  const open = body.style.display !== 'none';
+  body.style.display = open ? 'none' : '';
+  if (chev) chev.textContent = open ? '▸' : '▾';
+}
 
-  tasks.forEach((task, i) => {
-    const res = currentResult.results.find(r => r.task_id === task.id) || {};
-    const st  = res.status || 'pending';
-    const capFlow = task.be_cap
-      ? `<span class="w-be">${task.be_cap}</span><span class="w-arrow">→</span>` : '';
+// ── Render 1 task card (worker) ─────────────────────────────────
+function renderTaskCardHTML(task) {
+  const res = currentResult.results.find(r => r.task_id === task.id) || {};
+  const st  = res.status || 'pending';
+  const capFlow = task.be_cap
+    ? `<span class="w-be">${task.be_cap}</span><span class="w-arrow">→</span>` : '';
 
-    const isPx = isPendingProductCode(task.lsx);
-    const curLsx = res.lsx || task.lsx;
-    const curBeNhan = res.be_nhan || task.be_nhan || '';
-    const pxFinalized = isPx && !isPendingProductCode(curLsx);
-    const lsxEditable = true;   // tất cả LSX sửa được (trước chỉ Mien/S_dao_tron)
+  const isPx = isPendingProductCode(task.lsx);
+  const curLsx = res.lsx || task.lsx;
+  const curBeNhan = res.be_nhan || task.be_nhan || '';
+  const pxFinalized = isPx && !isPendingProductCode(curLsx);
+  const lsxEditable = true;   // tất cả LSX sửa được (trước chỉ Mien/S_dao_tron)
 
-    html += `<div class="w-card ${st !== 'pending' ? st : ''} ${task.worker_added ? 'worker-added' : ''} ${isPx ? 'px-card' : ''}" id="wcard-${task.id}">
+  return `<div class="w-card ${st !== 'pending' ? st : ''} ${task.worker_added ? 'worker-added' : ''} ${isPx ? 'px-card' : ''}" id="wcard-${task.id}">
       ${lsxEditable
         ? `<input type="text" class="w-lsx-edit" id="lsx-display-${task.id}" autocomplete="off"
              style="text-transform:uppercase" value="${curLsx}" title="Bấm để sửa nếu mã LSX sai"
@@ -220,6 +222,60 @@ function renderWorkerTasks(name, tasks) {
           onchange="setNote('${task.id}', this.value)">
       </div>
     </div>`;
+}
+
+// ── Render worker task cards ──────────────────────────────────
+function renderWorkerTasks(name, tasks) {
+  const wrap = document.getElementById('worker-task-area');
+
+  if (tasks.length === 0) {
+    wrap.innerHTML = `
+      <button class="btn btn-outline" onclick="openAddLSX()"
+        style="width:100%;border-color:#3b82f6;color:#1e40af;margin-bottom:12px">
+        ➕ Thêm lệnh sản xuất
+      </button>
+      <div class="empty"><div class="empty-icon">✌️</div>
+        <p>Không có lệnh nào được giao cho <strong>${name}</strong> hôm nay.<br>
+        Bấm nút trên để tự thêm lệnh.</p>
+      </div>`;
+    return;
+  }
+
+  const done   = currentResult.results.filter(r => r.status === 'done').length;
+  const total  = tasks.length;
+  const partial = currentResult.results.filter(r => r.status === 'partial').length;
+  const skip   = currentResult.results.filter(r => r.status === 'skip').length;
+
+  let html = `
+    <button class="btn btn-outline" onclick="openAddLSX()"
+      style="width:100%;border-color:#3b82f6;color:#1e40af;margin-bottom:12px">
+      ➕ Thêm lệnh sản xuất
+    </button>
+    <div class="worker-header">
+      <div>
+        <div class="wh-name">👷 ${name}</div>
+        <div class="wh-date">${fmtDate(state.date)}</div>
+      </div>
+      <div class="wh-count">${done}/${total} xong</div>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-box"><div class="sv sv-green">${done}</div><div class="sl">✅ Xong</div></div>
+      <div class="stat-box"><div class="sv sv-amber">${partial}</div><div class="sl">⚠️ Một phần</div></div>
+      <div class="stat-box"><div class="sv sv-red">${skip}</div><div class="sl">❌ Bỏ qua</div></div>
+    </div>`;
+
+  const dayGroups = groupTasksByDay(tasks);
+  dayGroups.forEach(g => {
+    html += `<div class="day-group">
+      <button class="day-group-hdr" onclick="toggleDayGroup('${g.key}')">
+        <span class="day-chev" id="daychev-${g.key}">▸</span>
+        <span class="day-title">${g.icon} ${g.label}</span>
+        <span class="day-count" id="daycount-${g.key}">${dayGroupCountLabel(g.tasks)}</span>
+      </button>
+      <div class="day-group-body" id="daybody-${g.key}" style="display:none">
+        ${g.tasks.map(renderTaskCardHTML).join('')}
+      </div>
+    </div>`;
   });
 
   // Send button (nút Thêm LSX đã ở trên cùng)
@@ -263,6 +319,17 @@ function setStatus(taskId, status) {
   // Qty row: skip → ẩn, khác → hiện
   const qtyRow = card.querySelector('.w-qty-row');
   if (qtyRow) qtyRow.style.display = status === 'skip' ? 'none' : '';
+
+  // Cập nhật số đếm trên header của dãy chứa card này
+  const dayBody = card.closest('.day-group-body');
+  if (dayBody) {
+    const countEl = document.getElementById('daycount-' + dayBody.id.replace('daybody-', ''));
+    if (countEl) {
+      const cardsInGroup = dayBody.querySelectorAll('.w-card');
+      const doneInGroup = dayBody.querySelectorAll('.w-card.done,.w-card.partial,.w-card.skip').length;
+      countEl.textContent = `${doneInGroup}/${cardsInGroup.length}`;
+    }
+  }
 
   // Cập nhật stats header
   const plan = state.plan;
