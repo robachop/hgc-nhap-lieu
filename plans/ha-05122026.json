@@ -924,6 +924,138 @@
       "group": "C_dao_trong",
       "nguoi": "Ha",
       "id": "t77"
+    },
+    {
+      "id": "t78",
+      "nguoi": "Ha",
+      "lsx": "Pz10",
+      "mo_ta": "Thành phẩm dãy 1",
+      "be_cap": "T140",
+      "be_nhan": "Bể TP",
+      "luong_dk": 0,
+      "dvt": "lít",
+      "cong": 5,
+      "group": "PX_rut_kiet"
+    },
+    {
+      "id": "t79",
+      "nguoi": "Ha",
+      "lsx": "Pz20",
+      "mo_ta": "Thành phẩm dãy 2",
+      "be_cap": "T171",
+      "be_nhan": "Bể TP",
+      "luong_dk": 0,
+      "dvt": "lít",
+      "cong": 5,
+      "group": "PX_rut_kiet"
+    },
+    {
+      "id": "t80",
+      "nguoi": "Ha",
+      "lsx": "Pz30",
+      "mo_ta": "Thành phẩm dãy 3",
+      "be_cap": "T154",
+      "be_nhan": "Bể TP",
+      "luong_dk": 0,
+      "dvt": "lít",
+      "cong": 5,
+      "group": "PX_rut_kiet"
+    },
+    {
+      "id": "t81",
+      "nguoi": "Ha",
+      "lsx": "Pz40",
+      "mo_ta": "Thành phẩm dãy 4",
+      "be_cap": "T127",
+      "be_nhan": "Bể TP",
+      "luong_dk": 0,
+      "dvt": "lít",
+      "cong": 5,
+      "group": "PX_rut_kiet"
+    },
+    {
+      "id": "t82",
+      "nguoi": "Ha",
+      "lsx": "Pz50",
+      "mo_ta": "Thành phẩm dãy 5",
+      "be_cap": "T167",
+      "be_nhan": "Bể TP",
+      "luong_dk": 0,
+      "dvt": "lít",
+      "cong": 5,
+      "group": "PX_rut_kiet"
+    },
+    {
+      "id": "t83",
+      "nguoi": "Ha",
+      "lsx": "Pz60",
+      "mo_ta": "Thành phẩm dãy 6",
+      "be_cap": "T165",
+      "be_nhan": "Bể TP",
+      "luong_dk": 0,
+      "dvt": "lít",
+      "cong": 5,
+      "group": "PX_rut_kiet"
+    },
+    {
+      "id": "t84",
+      "nguoi": "Ha",
+      "lsx": "Pz70",
+      "mo_ta": "Thành phẩm dãy 7",
+      "be_cap": "T160",
+      "be_nhan": "Bể TP",
+      "luong_dk": 0,
+      "dvt": "lít",
+      "cong": 5,
+      "group": "PX_rut_kiet"
+    },
+    {
+      "id": "t85",
+      "nguoi": "Ha",
+      "lsx": "Pz80",
+      "mo_ta": "Thành phẩm dãy 8",
+      "be_cap": "T216",
+      "be_nhan": "Bể TP",
+      "luong_dk": 0,
+      "dvt": "lít",
+      "cong": 5,
+      "group": "PX_rut_kiet"
+    },
+    {
+      "id": "t86",
+      "nguoi": "Ha",
+      "lsx": "Pz90",
+      "mo_ta": "Thành phẩm dãy 9",
+      "be_cap": "T142",
+      "be_nhan": "Bể TP",
+      "luong_dk": 0,
+      "dvt": "lít",
+      "cong": 5,
+      "group": "PX_rut_kiet"
+    },
+    {
+      "id": "t87",
+      "nguoi": "Ha",
+      "lsx": "PzX0",
+      "mo_ta": "Thành phẩm dãy 10",
+      "be_cap": "T192",
+      "be_nhan": "Bể TP",
+      "luong_dk": 0,
+      "dvt": "lít",
+      "cong": 5,
+      "group": "PX_rut_kiet"
+    },
+    {
+      "id": "t88",
+      "nguoi": "Ha",
+      "lsx": "N191",
+      "mo_ta": "N191",
+      "be_cap": "T191",
+      "be_nhan": "Bể TP",
+      "luong_dk": 0,
+      "dvt": "lít",
+      "cong": 5,
+      "group": "N_cot_nhi"
     }
   ]
 }
