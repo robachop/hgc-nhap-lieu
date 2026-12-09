@@ -48,18 +48,6 @@
       "dvt": "lít",
       "cong": 0,
       "group": "P_xuat_tp"
-    },
-    {
-      "id": "t5",
-      "lsx": "PP00",
-      "be_cap": "",
-      "be_nhan": "XB00",
-      "mo_ta": "P-Xuất thành phẩm — Hão tự điền bể cấp",
-      "nguoi": "Hao",
-      "luong_dk": 0,
-      "dvt": "lít",
-      "cong": 5,
-      "group": "P_xuat_tp"
     }
   ]
 }
