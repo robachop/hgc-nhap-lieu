@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-10",
+  "tasks": [
+    {
+      "id": "t1",
+      "lsx": "S050",
+      "mo_ta": "S-Rút kiệt gài nén (nhắc: L085 đầy cá 07/12)",
+      "cong": 5,
+      "nguoi": "Mien",
+      "be_cap": "T085",
+      "be_nhan": "L085",
+      "luong_dk": 0,
+      "dvt": "lít",
+      "group": "S_gai_nen"
+    },
+    {
+      "id": "t2",
+      "lsx": "S090",
+      "mo_ta": "S-Gài nén (nhắc: L085 đầy cá 07/12)",
+      "cong": 60,
+      "nguoi": "Mien",
+      "be_cap": "T085",
+      "be_nhan": "L085",
+      "luong_dk": 0,
+      "dvt": "lít",
+      "group": "S_gai_nen"
+    },
+    {
+      "id": "t3",
+      "nguoi": "Mien",
+      "lsx": "S102",
+      "mo_ta": "S-Đảo trộn 1 ngày 2",
+      "be_cap": "T081",
+      "be_nhan": "L081",
+      "luong_dk": 0,
+      "dvt": "lít",
+      "cong": 5.0,
+      "group": "S_gai_nen"
+    }
+  ]
+}
