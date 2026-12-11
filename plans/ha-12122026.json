@@ -182,18 +182,6 @@
       "id": "t15"
     },
     {
-      "id": "t16",
-      "nguoi": "Ha",
-      "lsx": "C610",
-      "mo_ta": "C-Nước long 6 dãy 1",
-      "be_cap": "T101",
-      "be_nhan": "L090",
-      "luong_dk": 0,
-      "dvt": "lít",
-      "cong": 5,
-      "group": "C_keo_rut"
-    },
-    {
       "id": "t17",
       "nguoi": "Ha",
       "lsx": "C510",
@@ -254,18 +242,6 @@
       "group": "C_keo_rut"
     },
     {
-      "id": "t22",
-      "nguoi": "Ha",
-      "lsx": "C680",
-      "mo_ta": "C-Nước long 6 dãy 8",
-      "be_cap": "T080",
-      "be_nhan": "L116",
-      "luong_dk": 0,
-      "dvt": "lít",
-      "cong": 5,
-      "group": "C_keo_rut"
-    },
-    {
       "id": "t23",
       "nguoi": "Ha",
       "lsx": "C580",
@@ -308,18 +284,6 @@
       "mo_ta": "C-Nước long 1 dãy 8",
       "be_cap": "T155",
       "be_nhan": "L216",
-      "luong_dk": 0,
-      "dvt": "lít",
-      "cong": 5,
-      "group": "C_keo_rut"
-    },
-    {
-      "id": "t27",
-      "nguoi": "Ha",
-      "lsx": "C530",
-      "mo_ta": "C-Nước long 5 dãy 3",
-      "be_cap": "T106",
-      "be_nhan": "L092",
       "luong_dk": 0,
       "dvt": "lít",
       "cong": 5,
@@ -503,18 +467,6 @@
       "luong_dk": 0,
       "dvt": "lít",
       "cong": 5.0,
-      "group": "C_keo_rut"
-    },
-    {
-      "id": "t43",
-      "nguoi": "Ha",
-      "lsx": "C770",
-      "mo_ta": "C-Nước long 7 dãy 7",
-      "be_cap": "T103",
-      "be_nhan": "L102",
-      "luong_dk": 0,
-      "dvt": "lít",
-      "cong": 5,
       "group": "C_keo_rut"
     },
     {
