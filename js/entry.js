@@ -467,6 +467,8 @@ function setLo(taskId, val) {
 
 // Tô màu theo số lần gửi — phát hiện ngay khi rà Sheet (lần 1 xanh, 2 vàng, 3 đỏ = hết lượt).
 function submitCountStyle(count) {
+  if (currentResult && currentResult.send_error && count < MAX_SUBMIT_COUNT)
+    return { bg: '#fee2e2', color: '#991b1b', label: '🔴 CHƯA GỬI ĐƯỢC — bấm để gửi lại', disabled: false };
   if (!count) return { bg: '', color: '', label: '📤 Gửi kết quả cho Giám sát', disabled: false };
   if (count === 1) return { bg: '#dcfce7', color: '#166534', label: '✅ Đã gửi (lần 1/3) — bấm lại nếu cần sửa', disabled: false };
   if (count === 2) return { bg: '#fef9c3', color: '#854d0e', label: '⚠️ Đã gửi (lần 2/3) — bấm lại nếu cần sửa', disabled: false };
@@ -479,7 +481,8 @@ function renderSubmitButtonHTML() {
   const styleAttr = count ? `style="background:${st.bg};color:${st.color};border-color:${st.color}${st.disabled ? ';cursor:not-allowed;opacity:.7' : ''}"` : '';
   return `<button id="btn-submit-result" class="btn btn-success" ${styleAttr} onclick="submitResult()" ${st.disabled ? 'disabled' : ''}>
     ${st.label}
-  </button>`;
+  </button>
+  <div id="submit-status" style="${currentResult.send_error ? '' : 'display:none;'}margin-top:6px;padding:8px 10px;border-radius:8px;background:#fee2e2;color:#991b1b;font-size:13px;font-weight:600">${submitErrorText()}</div>`;
 }
 
 // Cập nhật nút tại chỗ trong lúc/sau khi gửi — không cần render lại cả danh sách task.
@@ -501,6 +504,18 @@ function setSubmitButtonState(mode) {
   btn.style.color = st.color;
   btn.style.borderColor = st.color;
   btn.textContent = st.label;
+  const box = document.getElementById('submit-status');
+  if (box) {
+    box.style.display = currentResult.send_error ? '' : 'none';
+    box.textContent = submitErrorText();
+  }
+}
+
+function submitErrorText() {
+  const e = currentResult && currentResult.send_error;
+  if (!e) return '';
+  const t = new Date(e.at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+  return `❌ CHƯA GỬI ĐƯỢC (lúc ${t}). Lý do: ${e.reason}. Dữ liệu vẫn còn trong máy — bấm nút đỏ để gửi lại khi có mạng.`;
 }
 
 function submitResult() {
@@ -582,6 +597,69 @@ function submitResultEmergency() {
   doSubmit(true);
 }
 
+// ── Gửi lên Google Sheet: mã lượt gửi + tự gửi lại + lý do lỗi rõ ràng ──
+const SEND_ATTEMPTS = 3;
+const SEND_TIMEOUT_MS = 20000;
+const SEND_RETRY_DELAYS_MS = [2000, 5000];
+
+function simpleHash(str) {
+  let h = 5381;
+  for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+}
+
+// Cùng 1 nội dung chưa gửi được → giữ NGUYÊN mã (server nhận 2 lần vẫn chỉ ghi 1 lần).
+// Nội dung đã sửa → mã mới.
+function getSubmitId(res) {
+  const sig = simpleHash(JSON.stringify(res.results || []));
+  if (res.pending_submit && res.pending_submit.sig === sig) return res.pending_submit.id;
+  const id = `${res.nguoi || 'x'}-${res.date || ''}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  res.pending_submit = { id, sig };
+  return id;
+}
+
+function sendErr(reason, retry) { const e = new Error(reason); e.reason = reason; e.retry = retry !== false; return e; }
+
+async function sendOnce(payload) {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) throw sendErr('Điện thoại đang không có mạng (Wi-Fi/4G tắt hoặc yếu)');
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), SEND_TIMEOUT_MS);
+  let res;
+  try {
+    res = await fetch(SHEET_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: payload,
+      signal: ctl.signal
+    });
+  } catch (e) {
+    if (e && e.name === 'AbortError') throw sendErr(`Quá ${SEND_TIMEOUT_MS / 1000} giây không có phản hồi (mạng yếu)`);
+    throw sendErr('Không kết nối được tới máy chủ (mất mạng hoặc mạng bị chặn)');
+  } finally { clearTimeout(timer); }
+  if (!res.ok) throw sendErr(`Máy chủ báo lỗi HTTP ${res.status}`);
+  let body;
+  try { body = await res.json(); }
+  catch (e) { throw sendErr('Máy chủ trả về trang lạ, không phải kết quả (link gửi có thể đã đổi hoặc chưa cấp quyền)'); }
+  if (!body || !body.ok) throw sendErr('Máy chủ từ chối ghi: ' + ((body && body.error) || 'không rõ lý do'));
+  return body;
+}
+
+async function sendToSheet(result, onRetry) {
+  const payload = JSON.stringify(result);
+  let lastErr;
+  for (let i = 1; i <= SEND_ATTEMPTS; i++) {
+    try { return await sendOnce(payload); }
+    catch (e) {
+      lastErr = e;
+      if (!e.retry || i === SEND_ATTEMPTS) break;
+      if (onRetry) onRetry(i + 1, SEND_ATTEMPTS);
+      await new Promise(r => setTimeout(r, SEND_RETRY_DELAYS_MS[i - 1] || 5000));
+    }
+  }
+  if (lastErr) lastErr.reason = `${lastErr.reason} (đã thử ${SEND_ATTEMPTS} lần)`;
+  throw lastErr;
+}
+
 function doSubmit(isEmergency) {
   const prevCount = currentResult.submit_count || 0;
   const prevAt = currentResult.submitted_at;
@@ -592,6 +670,7 @@ function doSubmit(isEmergency) {
   currentResult.submit_count = prevCount + 1;
   currentResult.submitted_at = new Date().toISOString();
   currentResult.submitted = true;
+  currentResult.submit_id = getSubmitId(currentResult);
   saveResult(currentResult);
 
   const json = JSON.stringify(currentResult, null, 2);
@@ -605,26 +684,25 @@ function doSubmit(isEmergency) {
       : (currentResult.submit_count > 1
           ? `⏳ Đang gửi lại (lần ${currentResult.submit_count}/${MAX_SUBMIT_COUNT})...`
           : '⏳ Đang gửi cho Giám sát...'));
-    fetch(SHEET_ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: json
-    })
-      .then(res => res.json())
+    sendToSheet(currentResult, (n, max) => toast(`⏳ Gửi chưa được — đang thử lại (lần ${n}/${max})...`))
       .then(result => {
-        // Apps Script trả HTTP 200 kể cả khi ghi Sheet thất bại (vd Sheet đầy) —
-        // phải đọc field "ok" trong JSON, không thể coi fetch không lỗi là gửi thành công.
-        if (!result || !result.ok) throw new Error(result && result.error || 'Ghi Sheet thất bại');
-        toast(isEmergency ? '✅ Đã gửi khẩn cấp — Tim sẽ kiểm tra lại sau!' : '✅ Đã gửi kết quả cho Giám sát!');
+        delete currentResult.send_error;
+        delete currentResult.pending_submit;
+        saveResult(currentResult);
+        toast(result && result.duplicate
+          ? '✅ Kết quả đã có trên hệ thống từ trước (không ghi trùng)'
+          : (isEmergency ? '✅ Đã gửi khẩn cấp — Tim sẽ kiểm tra lại sau!' : '✅ Đã gửi kết quả cho Giám sát!'));
         isSending = false;
         setSubmitButtonState('idle');
       })
-      .catch(() => {
-        // Mất mạng / lỗi ghi Sheet → không tính là 1 lần gửi thật, quay về cách cũ (Web Share / tải file)
-        toast('⚠️ Gửi thất bại — lưu file tạm, thử gửi lại sau');
+      .catch(err => {
+        // Không tính là 1 lần gửi thật; ghi rõ "chưa gửi được" + lý do thật, giữ dữ liệu trong máy.
+        const reason = (err && err.reason) || 'Lỗi không rõ';
         currentResult.submit_count = prevCount;
         currentResult.submitted_at = prevAt;
+        currentResult.send_error = { reason, at: new Date().toISOString() };
         saveResult(currentResult);
+        toast(`❌ CHƯA GỬI ĐƯỢC — ${reason}`);
         isSending = false;
         setSubmitButtonState('idle');
         shareOrDownload(blob, filename);

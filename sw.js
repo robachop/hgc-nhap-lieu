@@ -1,4 +1,4 @@
-const CACHE = 'hgc-v2.10-pz';
+const CACHE = 'hgc-v2.11-gui';
 const ASSETS = [
   '/hgc-nhap-lieu/',
   '/hgc-nhap-lieu/index.html',
@@ -6,7 +6,7 @@ const ASSETS = [
   '/hgc-nhap-lieu/js/app.js?v=20260715a',
   '/hgc-nhap-lieu/js/lsx_data.js?v=20261027pz',
   '/hgc-nhap-lieu/js/plan.js?v=20261027pz',
-  '/hgc-nhap-lieu/js/entry.js?v=20261027pz',
+  '/hgc-nhap-lieu/js/entry.js?v=20261219gui',
   '/hgc-nhap-lieu/js/summary.js?v=20261027pz',
   'https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js',
   'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js'
