@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-26",
+  "tasks": [
+    {
+      "id": "t1",
+      "nguoi": "Ha",
+      "lsx": "PP00",
+      "be_cap": "",
+      "be_nhan": "XB00",
+      "mo_ta": "P-Xuất thành phẩm — Hà tự điền bể cấp",
+      "luong_dk": 0,
+      "dvt": "lít",
+      "cong": 5,
+      "group": "P_xuat_tp"
+    },
+    {
+      "id": "t2",
+      "nguoi": "Ha",
+      "lsx": "N191",
+      "mo_ta": "N191",
+      "be_cap": "T191",
+      "be_nhan": "Bể TP",
+      "luong_dk": 0,
+      "dvt": "lít",
+      "cong": 5,
+      "group": "N_cot_nhi"
+    }
+  ]
+}
