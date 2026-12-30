@@ -88,9 +88,24 @@ def dvt(lsx):
 # ghi chú lại để nếu sau này PX00 được đưa vào 1 luồng sinh kế hoạch tự động
 # nào khác, đừng gán theo hàm này.
 #   C___  → Hà ; Px___ + PM00 → Phong ; PX00 → Phong (xử lý riêng, ngoài hàm này)
+# ĐỔI VIỆC TẠM THỜI Hà ↔ Phong (Tim chốt 2026-12-30, "sau kiểm kê đổi việc Hà và
+# Phong với nhau", đổi ngay từ WO 31/12, kéo dài tới kiểm kê tháng sau 25/1):
+# từ 2026-12-31 tới hết 2027-01-24 → C___ thuộc Phong, Px___/PM00/N___ thuộc Hà.
+# Từ 2027-01-25 (ngày kiểm kê) tự trở về như trên (C→Hà, P→Phong) — Tim sẽ xác
+# nhận lại khi tới ngày. Hàm đọc NGAY_KE_HOACH (datetime.date); regen_phong_ha.py
+# gán biến này trước khi gọi read_day_keo_rut(). Nếu None → không đổi.
+import datetime as _dt
+DOI_VIEC_TU, DOI_VIEC_DEN = _dt.date(2026, 12, 31), _dt.date(2027, 1, 25)  # [từ, đến)
+NGAY_KE_HOACH = None
+
+def dang_doi_viec():
+    return NGAY_KE_HOACH is not None and DOI_VIEC_TU <= NGAY_KE_HOACH < DOI_VIEC_DEN
+
 def nguoi(lsx):
-    if lsx.startswith('C'):  return 'Ha'
-    return 'Phong'
+    base = 'Ha' if lsx.startswith('C') else 'Phong'
+    if dang_doi_viec():
+        return 'Phong' if base == 'Ha' else 'Ha'
+    return base
 
 # ── Đọc sheet "Dãy kéo rút" → Phong + Ha ─────────────────────
 def read_day_keo_rut(excel_path):

@@ -34,6 +34,8 @@ def main():
     print(f"\n📅 Tạo lại Phong + Hà cho: {day_vn} {target.strftime('%d/%m/%Y')}")
     print(f"📊 Đọc sheet 'Dãy kéo rút'...")
 
+    import tao_ke_hoach
+    tao_ke_hoach.NGAY_KE_HOACH = target  # để nguoi() áp dụng đổi việc Hà↔Phong theo ngày
     by_worker = read_day_keo_rut(excel_path)
     # Sửa 2026-08-24 cùng lúc với swap lần 2 trong nguoi() (tao_ke_hoach.py):
     # PT00 (kiểm tồn thành phẩm) đi cùng Px (thành phẩm) → nay là Hà.
